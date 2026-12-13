@@ -13,26 +13,23 @@ Pulls closed trades from MetaTrader 5 and writes them to a Google Sheet automati
 ## How it works
 
 ```mermaid
+%%{init: {'flowchart': {'useMaxWidth': false, 'nodeSpacing': 28, 'rankSpacing': 30}}}%%
 flowchart TD
-    A([Run python journal.py]) --> B[Connect to MT5 terminal]
-    B -->|Failed| X1([Stop: print error])
-    B -->|OK| C[Open Google Sheet<br/>Trading Log and SyncLog tabs]
-    C --> D[Load already-synced tickets<br/>from SyncLog]
-    D --> E[Fetch deals from the last 7 days]
-    E --> F[Keep BUY and SELL deals<br/>that have a symbol]
-    F --> G[Group deals by position_id]
-    G --> H{Has an IN deal<br/>and an OUT deal?}
-    H -->|No| G
-    H -->|Yes| I{Exit ticket already<br/>in SyncLog?}
-    I -->|Yes| G
-    I -->|No| J[Build one trade row<br/>entry, exit, SL, TP, lot, asset type]
-    J --> K{Any new trades?}
-    K -->|No| X2([Stop: nothing to record])
-    K -->|Yes| L[Find next empty row<br/>by column A]
-    L --> M[Copy formulas from template row 4]
-    M --> N[Write input columns A–H and J–L<br/>and formula columns I, M, N, P–S]
-    N --> O[Append tickets to SyncLog]
-    O --> X3([Done])
+    A([Run journal.py]) --> B[Connect to MT5]
+    B -->|Fail| X1([Stop])
+    B -->|OK| C[Load SyncLog tickets]
+    C --> D[Fetch last 7 days of deals]
+    D --> E[Group by position_id]
+    E --> F{IN and OUT found?}
+    F -->|No| E
+    F -->|Yes| G{Ticket already synced?}
+    G -->|Yes| E
+    G -->|No| H[Build trade row]
+    H --> I{New trades?}
+    I -->|No| X2([Stop])
+    I -->|Yes| J[Write rows and formulas]
+    J --> K[Save tickets to SyncLog]
+    K --> X3([Done])
 ```
 
 ## Project structure
